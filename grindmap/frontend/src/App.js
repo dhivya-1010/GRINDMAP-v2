@@ -15,8 +15,8 @@ import ProgressPage from "./pages/ProgressPage";
 
 // Protected Route Component
 function ProtectedRoute({ children }) {
-  const isAuthenticated = true;;
-  return isAuthenticated ? children : <Navigate to="/" replace />;
+  const token = localStorage.getItem("grindmapToken");
+  return token ? children : <Navigate to="/" replace />;
 }
 
 function App() {

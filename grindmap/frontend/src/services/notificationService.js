@@ -3,6 +3,8 @@
  * Sends notifications when streak is broken
  */
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
+
 export const notificationService = {
   /**
    * Send notification via backend API
@@ -11,7 +13,7 @@ export const notificationService = {
   async sendStreakBrokenNotification(data) {
     try {
       const response = await fetch(
-        "http://localhost:3001/api/notify/streak-broken",
+        `${API_BASE_URL}/api/notify/streak-broken`,
         {
           method: "POST",
           headers: {

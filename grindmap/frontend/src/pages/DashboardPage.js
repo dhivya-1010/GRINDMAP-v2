@@ -56,12 +56,14 @@ function DashboardPage() {
     setError("");
 
     try {
+      const API_BASE_URL =
+        process.env.REACT_APP_API_URL || "http://localhost:3001";
       const newData = {};
       const promises = [];
 
       if (usernames.github) {
         promises.push(
-          fetch("http://localhost:3001/api/scrape", {
+          fetch(`${API_BASE_URL}/api/scrape`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -74,6 +76,21 @@ function DashboardPage() {
               if (data.data) {
                 newData.github = data.data;
                 newData.heatmap = data.data.heatmap || [];
+                const token = localStorage.getItem("grindmapToken");
+                if (token) {
+                  fetch(`${API_BASE_URL}/api/users/platforms`, {
+                    method: "PUT",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                      platformName: "github",
+                      username: usernames.github,
+                      stats: data.data,
+                    }),
+                  }).catch(() => {});
+                }
               }
             })
             .catch((err) => console.error("GitHub fetch error:", err)),
@@ -82,7 +99,7 @@ function DashboardPage() {
 
       if (usernames.leetcode) {
         promises.push(
-          fetch("http://localhost:3001/api/scrape", {
+          fetch(`${API_BASE_URL}/api/scrape`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -94,6 +111,21 @@ function DashboardPage() {
             .then((data) => {
               if (data.data) {
                 newData.leetcode = data.data;
+                const token = localStorage.getItem("grindmapToken");
+                if (token) {
+                  fetch(`${API_BASE_URL}/api/users/platforms`, {
+                    method: "PUT",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                      platformName: "leetcode",
+                      username: usernames.leetcode,
+                      stats: data.data,
+                    }),
+                  }).catch(() => {});
+                }
               }
             })
             .catch((err) => console.error("LeetCode fetch error:", err)),
@@ -102,7 +134,7 @@ function DashboardPage() {
 
       if (usernames.codeforces) {
         promises.push(
-          fetch("http://localhost:3001/api/scrape", {
+          fetch(`${API_BASE_URL}/api/scrape`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -114,6 +146,21 @@ function DashboardPage() {
             .then((data) => {
               if (data.data) {
                 newData.codeforces = data.data;
+                const token = localStorage.getItem("grindmapToken");
+                if (token) {
+                  fetch(`${API_BASE_URL}/api/users/platforms`, {
+                    method: "PUT",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                      platformName: "codeforces",
+                      username: usernames.codeforces,
+                      stats: data.data,
+                    }),
+                  }).catch(() => {});
+                }
               }
             })
             .catch((err) => console.error("Codeforces fetch error:", err)),

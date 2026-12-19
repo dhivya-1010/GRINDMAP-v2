@@ -9,7 +9,7 @@ function LoginPage() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -24,19 +24,29 @@ function LoginPage() {
       return;
     }
 
-    // For now, just store user in localStorage (simple authentication)
-    // In production, you'd call your backend API here
-    if (isSignup) {
-      localStorage.setItem("grindmapUser", JSON.stringify({ email }));
-      navigate("/dashboard");
-    } else {
-      // Check if user exists
-      const user = localStorage.getItem("grindmapUser");
-      if (user) {
-        navigate("/dashboard");
-      } else {
-        setError("User not found. Please sign up first.");
+    const API_BASE_URL =
+      process.env.REACT_APP_API_URL || "http://localhost:3001";
+    const endpoint = isSignup ? "/api/auth/register" : "/api/auth/login";
+
+    try {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Authentication failed");
+        return;
       }
+
+      localStorage.setItem("grindmapToken", data.token);
+      localStorage.setItem("grindmapUser", JSON.stringify(data.user));
+      navigate("/dashboard");
+    } catch (err) {
+      setError("Unable to connect to server. Please try again.");
     }
   };
 

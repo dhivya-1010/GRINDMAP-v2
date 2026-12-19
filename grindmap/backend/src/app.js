@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import scrapeRoutes from "./routes/scrape.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 
@@ -10,6 +12,8 @@ app.use(cors());
 app.use(express.json());
 
 // 🔥 Clean route structure
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/scrape", scrapeRoutes);
 app.use("/api/notify", notificationRoutes);
 
