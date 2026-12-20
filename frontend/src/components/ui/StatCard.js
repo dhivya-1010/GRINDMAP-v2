@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 
 export default function StatCard({ title, value, subtitle, icon: Icon, accent = "purple" }) {
   const accentStyles = {
@@ -8,7 +9,11 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-zinc-800 dark:bg-[#111114]">
+    <motion.div
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.15 }}
+      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-zinc-800 dark:bg-[#111114]"
+    >
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
@@ -29,6 +34,6 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

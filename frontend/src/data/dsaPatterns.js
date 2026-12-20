@@ -1,0 +1,76 @@
+export const DSA_PATTERNS = [
+  {
+    id: "two-pointers",
+    name: "Two Pointers",
+    tagline: "Linear-time pair & subarray scanning without extra space",
+    color: "#8B5CF6",
+    problems: [
+      { id: "tp-1", title: "Valid Palindrome", difficulty: "Easy", url: "https://leetcode.com/problems/valid-palindrome/" },
+      { id: "tp-2", title: "Two Sum II - Input Array Is Sorted", difficulty: "Medium", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" },
+      { id: "tp-3", title: "3Sum", difficulty: "Medium", url: "https://leetcode.com/problems/3sum/" },
+      { id: "tp-4", title: "Container With Most Water", difficulty: "Medium", url: "https://leetcode.com/problems/container-with-most-water/" },
+      { id: "tp-5", title: "Trapping Rain Water", difficulty: "Hard", url: "https://leetcode.com/problems/trapping-rain-water/" },
+    ],
+  },
+  {
+    id: "sliding-window",
+    name: "Sliding Window",
+    tagline: "Contiguous subarray & substring optimization",
+    color: "#14B8A6",
+    problems: [
+      { id: "sw-1", title: "Best Time to Buy and Sell Stock", difficulty: "Easy", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" },
+      { id: "sw-2", title: "Longest Substring Without Repeating Characters", difficulty: "Medium", url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/" },
+      { id: "sw-3", title: "Longest Repeating Character Replacement", difficulty: "Medium", url: "https://leetcode.com/problems/longest-repeating-character-replacement/" },
+      { id: "sw-4", title: "Minimum Window Substring", difficulty: "Hard", url: "https://leetcode.com/problems/minimum-window-substring/" },
+    ],
+  },
+  {
+    id: "binary-search",
+    name: "Binary Search",
+    tagline: "Logarithmic search on sorted arrays & monotonic answer spaces",
+    color: "#3B82F6",
+    problems: [
+      { id: "bs-1", title: "Binary Search", difficulty: "Easy", url: "https://leetcode.com/problems/binary-search/" },
+      { id: "bs-2", title: "Search in Rotated Sorted Array", difficulty: "Medium", url: "https://leetcode.com/problems/search-in-rotated-sorted-array/" },
+      { id: "bs-3", title: "Koko Eating Bananas", difficulty: "Medium", url: "https://leetcode.com/problems/koko-eating-bananas/" },
+      { id: "bs-4", title: "Median of Two Sorted Arrays", difficulty: "Hard", url: "https://leetcode.com/problems/median-of-two-sorted-arrays/" },
+    ],
+  },
+  {
+    id: "trees-graphs",
+    name: "Trees & Graphs (BFS / DFS)",
+    tagline: "Hierarchical traversals, shortest paths & topological ordering",
+    color: "#06B6D4",
+    problems: [
+      { id: "tg-1", title: "Invert Binary Tree", difficulty: "Easy", url: "https://leetcode.com/problems/invert-binary-tree/" },
+      { id: "tg-2", title: "Number of Islands", difficulty: "Medium", url: "https://leetcode.com/problems/number-of-islands/" },
+      { id: "tg-3", title: "Course Schedule", difficulty: "Medium", url: "https://leetcode.com/problems/course-schedule/" },
+      { id: "tg-4", title: "Binary Tree Maximum Path Sum", difficulty: "Hard", url: "https://leetcode.com/problems/binary-tree-maximum-path-sum/" },
+    ],
+  },
+  {
+    id: "dynamic-programming",
+    name: "Dynamic Programming",
+    tagline: "Optimal substructure, memoization & bottom-up state transitions",
+    color: "#EC4899",
+    problems: [
+      { id: "dp-1", title: "Climbing Stairs", difficulty: "Easy", url: "https://leetcode.com/problems/climbing-stairs/" },
+      { id: "dp-2", title: "House Robber", difficulty: "Medium", url: "https://leetcode.com/problems/house-robber/" },
+      { id: "dp-3", title: "Coin Change", difficulty: "Medium", url: "https://leetcode.com/problems/coin-change/" },
+      { id: "dp-4", title: "Longest Increasing Subsequence", difficulty: "Medium", url: "https://leetcode.com/problems/longest-increasing-subsequence/" },
+      { id: "dp-5", title: "Edit Distance", difficulty: "Hard", url: "https://leetcode.com/problems/edit-distance/" },
+    ],
+  },
+  {
+    id: "monotonic-stack-heap",
+    name: "Monotonic Stack & Heap",
+    tagline: "Next greater elements, top-K streams & priority scheduling",
+    color: "#6366F1",
+    problems: [
+      { id: "mh-1", title: "Valid Parentheses", difficulty: "Easy", url: "https://leetcode.com/problems/valid-parentheses/" },
+      { id: "mh-2", title: "Daily Temperatures", difficulty: "Medium", url: "https://leetcode.com/problems/daily-temperatures/" },
+      { id: "mh-3", title: "Top K Frequent Elements", difficulty: "Medium", url: "https://leetcode.com/problems/top-k-frequent-elements/" },
+      { id: "mh-4", title: "Find Median from Data Stream", difficulty: "Hard", url: "https://leetcode.com/problems/find-median-from-data-stream/" },
+    ],
+  },
+];

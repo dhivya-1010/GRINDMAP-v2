@@ -29,6 +29,7 @@ import LeaderboardPage from "./pages/LeaderboardPage";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import NeuralNetworkPage from "./pages/NeuralNetworkPage";
+import DsaPatternsPage from "./pages/DsaPatternsPage";
 
 function AuthLoadingScreen() {
   return (
@@ -143,6 +144,14 @@ function App() {
                 element={
                   <ProtectedLayout>
                     <AnalyticsPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/dsa-patterns"
+                element={
+                  <ProtectedLayout>
+                    <DsaPatternsPage />
                   </ProtectedLayout>
                 }
               />

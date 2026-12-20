@@ -13,6 +13,7 @@ import {
   User,
   Settings,
   Sparkles,
+  Map,
   ChevronLeft,
   ChevronRight,
   X,
@@ -25,6 +26,7 @@ const navSections = [
     items: [
       { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
       { label: "Analytics", to: "/analytics", icon: BarChart3 },
+      { label: "DSA Patterns", to: "/dsa-patterns", icon: Map },
       { label: "Growth Map", to: "/neural-network", icon: Sparkles },
       { label: "Platforms", to: "/platforms", icon: Layers },
       { label: "Activity Calendar", to: "/activity", icon: CalendarDays },
