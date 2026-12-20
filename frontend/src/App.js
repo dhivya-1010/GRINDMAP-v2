@@ -14,6 +14,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { GrindMapProvider } from "./context/GrindMapContext";
 import { UniverseProvider } from "./context/UniverseContext";
 import AppLayout from "./components/layout/AppLayout";
+import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -112,7 +113,7 @@ function App() {
             <Router>
               <RecoveryWatcher />
               <Routes>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/" element={<LandingPage />} />
 
                 <Route
                   path="/login"

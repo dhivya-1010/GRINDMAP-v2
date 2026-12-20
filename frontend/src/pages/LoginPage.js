@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "../supabaseClient";
 import AuthShell from "../components/auth/AuthShell";
 
 export default function LoginPage() {
-  const { signIn, resendVerificationEmail } = useAuth();
+  const { signIn, signInWithGoogle, resendVerificationEmail } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -187,6 +187,24 @@ export default function LoginPage() {
           Create account
         </Link>
       </p>
+
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
+        <span className="text-[11px] text-slate-400 dark:text-zinc-500">OR</span>
+        <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
+      </div>
+
+      <button
+        type="button"
+        onClick={async () => {
+          setError("");
+          const { error: oauthErr } = await signInWithGoogle();
+          if (oauthErr) setError(oauthErr.message);
+        }}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+      >
+        Continue with Google
+      </button>
     </AuthShell>
   );
 }
