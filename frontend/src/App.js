@@ -4,82 +4,244 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
+  useNavigate,
 } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import "./App.css";
-import Cursor from "./components/Cursor";
-import Header from "./components/Header";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { GrindMapProvider } from "./context/GrindMapContext";
+import AppLayout from "./components/layout/AppLayout";
 import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import DashboardPage from "./pages/DashboardPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
 import PlatformsPage from "./pages/PlatformsPage";
-import ProgressPage from "./pages/ProgressPage";
+import ActivityCalendarPage from "./pages/ActivityCalendarPage";
+import GoalsPage from "./pages/GoalsPage";
+import MentorPage from "./pages/MentorPage";
+import CommunityPage from "./pages/CommunityPage";
+import FriendsPage from "./pages/FriendsPage";
+import LeaderboardPage from "./pages/LeaderboardPage";
+import ProfilePage from "./pages/ProfilePage";
+import SettingsPage from "./pages/SettingsPage";
+import NeuralNetworkPage from "./pages/NeuralNetworkPage";
 
-// Protected Route Component
+function AuthLoadingScreen() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#09090b]">
+      <div className="flex flex-col items-center gap-3">
+        <Loader2 className="h-7 w-7 animate-spin text-violet-600" />
+        <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+          Restoring session...
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("grindmapToken");
-  return token ? children : <Navigate to="/" replace />;
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return <AuthLoadingScreen />;
+  }
+
+  return isAuthenticated ? (
+    children
+  ) : (
+    <Navigate to="/login" state={{ from: location }} replace />
+  );
+}
+
+function PublicOnlyRoute({ children }) {
+  const { isAuthenticated, isPasswordRecovery, loading } = useAuth();
+
+  if (loading) {
+    return <AuthLoadingScreen />;
+  }
+
+  if (isPasswordRecovery) {
+    return <Navigate to="/reset-password" replace />;
+  }
+
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
+}
+
+function RecoveryWatcher() {
+  const { isPasswordRecovery } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (isPasswordRecovery && location.pathname !== "/reset-password") {
+      navigate("/reset-password", { replace: true });
+    }
+  }, [isPasswordRecovery, location.pathname, navigate]);
+
+  return null;
+}
+
+function ProtectedLayout({ children }) {
+  return (
+    <ProtectedRoute>
+      <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
+  );
 }
 
 function App() {
-  // Sync platform data to localStorage whenever it changes
-  useEffect(() => {
-    const syncData = () => {
-      const platformData = localStorage.getItem("platformData");
-      if (platformData) {
-        // already stored
-      }
-    };
-    syncData();
-  }, []);
-
   return (
-  <Router>
-    <Cursor />
-    <Routes>
-      {/* Public Route */}
-      <Route path="/" element={<LoginPage />} />
+    <AuthProvider>
+      <ThemeProvider>
+        <GrindMapProvider>
+          <Router>
+            <RecoveryWatcher />
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-      {/* Protected Routes */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <>
-              <Header />
-              <DashboardPage />
-            </>
-          </ProtectedRoute>
-        }
-      />
+              <Route
+                path="/login"
+                element={
+                  <PublicOnlyRoute>
+                    <LoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <PublicOnlyRoute>
+                    <SignupPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <PublicOnlyRoute>
+                    <ForgotPasswordPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      <Route
-        path="/platforms"
-        element={
-          <ProtectedRoute>
-            <>
-              <Header />
-              <PlatformsPage />
-            </>
-          </ProtectedRoute>
-        }
-      />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedLayout>
+                    <DashboardPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/analytics"
+                element={
+                  <ProtectedLayout>
+                    <AnalyticsPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/neural-network"
+                element={
+                  <ProtectedLayout>
+                    <NeuralNetworkPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/platforms"
+                element={
+                  <ProtectedLayout>
+                    <PlatformsPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/activity"
+                element={
+                  <ProtectedLayout>
+                    <ActivityCalendarPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/progress"
+                element={
+                  <ProtectedLayout>
+                    <ActivityCalendarPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/goals"
+                element={
+                  <ProtectedLayout>
+                    <GoalsPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/mentor"
+                element={
+                  <ProtectedLayout>
+                    <MentorPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/community"
+                element={
+                  <ProtectedLayout>
+                    <CommunityPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/friends"
+                element={
+                  <ProtectedLayout>
+                    <FriendsPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/leaderboard"
+                element={
+                  <ProtectedLayout>
+                    <LeaderboardPage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedLayout>
+                    <ProfilePage />
+                  </ProtectedLayout>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedLayout>
+                    <SettingsPage />
+                  </ProtectedLayout>
+                }
+              />
 
-      <Route
-        path="/progress"
-        element={
-          <ProtectedRoute>
-            <>
-              <Header />
-              <ProgressPage />
-            </>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* ✅ ADD THIS LINE HERE */}
-      <Route path="*" element={<Navigate to="/" />} />
-      
-    </Routes>
-  </Router>
-);
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </Router>
+        </GrindMapProvider>
+      </ThemeProvider>
+    </AuthProvider>
+  );
 }
+
 export default App;

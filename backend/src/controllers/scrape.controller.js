@@ -8,7 +8,7 @@ import { normalizeLeetCode } from "../services/normalization/leetcode.normalizer
 export const scrapePlatform = async (req, res) => {
   const { platform, username } = req.body;
 
-  if (!platform || !username) {
+  if (!platform || !username || !String(username).trim()) {
     return res
       .status(400)
       .json({ error: "Platform and username are required" });
@@ -20,24 +20,32 @@ export const scrapePlatform = async (req, res) => {
 
     switch (platform.toLowerCase()) {
       case "github":
-        rawData = await scrapeGitHub(username);
+        rawData = await scrapeGitHub(username.trim());
         normalizedData = normalizeGitHub(rawData);
         break;
       case "codeforces":
-        rawData = await scrapeCodeforces(username);
+        rawData = await scrapeCodeforces(username.trim());
         normalizedData = normalizeCodeforces(rawData);
         break;
       case "leetcode":
-        rawData = await scrapeLeetCode(username);
+        rawData = await scrapeLeetCode(username.trim());
         normalizedData = normalizeLeetCode(rawData);
         break;
       default:
         return res.status(400).json({ error: "Unsupported platform" });
     }
 
-    res.json(normalizedData);
+    if (normalizedData.error) {
+      return res.status(normalizedData.statusCode || 422).json({
+        platform: normalizedData.platform,
+        error: normalizedData.error,
+        data: null,
+      });
+    }
+
+    return res.json(normalizedData);
   } catch (error) {
     console.error("Scraping error:", error);
-    res.status(500).json({ error: "Failed to scrape data" });
+    return res.status(500).json({ error: "Failed to scrape data" });
   }
 };
