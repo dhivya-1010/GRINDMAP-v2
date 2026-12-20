@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { notificationService } from "../services/notificationService";
 import { useAuth } from "./AuthContext";
+import { supabase } from "../supabaseClient";
 
 const GrindMapContext = createContext();
 
@@ -25,7 +26,7 @@ function readJson(key, fallback) {
 }
 
 export function GrindMapProvider({ children }) {
-  const { session, profile: authProfile } = useAuth();
+  const { session, profile: authProfile, loading: authLoading } = useAuth();
   const accessToken = session?.access_token || null;
   const authUserId = session?.user?.id || null;
 
@@ -86,7 +87,9 @@ export function GrindMapProvider({ children }) {
   }, [profile]);
 
   useEffect(() => {
-    if (!accessToken || !authUserId) {
+    if (authLoading) return;
+
+    if (!authUserId) {
       setUsernames({ github: "", leetcode: "", codeforces: "" });
       setPlatformData({});
       setStreak({ count: 0, longest: 0, lastDate: null });
@@ -98,18 +101,26 @@ export function GrindMapProvider({ children }) {
       return;
     }
 
-    fetch(`${API_BASE_URL}/api/users/data`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        if (Array.isArray(data.platforms) && data.platforms.length > 0) {
+    const hydrateFromSupabase = async () => {
+      if (supabase) {
+        const [{ data: platRows }, { data: streakRow }] = await Promise.all([
+          supabase
+            .from("platforms")
+            .select("platform_name, username, stats, last_fetched_at")
+            .eq("user_id", authUserId),
+          supabase
+            .from("streaks")
+            .select("current_streak, longest_streak, last_activity_date")
+            .eq("user_id", authUserId)
+            .maybeSingle(),
+        ]);
+
+        if (Array.isArray(platRows) && platRows.length > 0) {
           const nextUsernames = { github: "", leetcode: "", codeforces: "" };
           const nextPlatformData = {};
-          data.platforms.forEach((p) => {
+          platRows.forEach((p) => {
             nextUsernames[p.platform_name] = p.username || "";
-            if (p.stats) {
+            if (p.stats && Object.keys(p.stats).length > 0) {
               nextPlatformData[p.platform_name] = p.stats;
               if (p.platform_name === "github" && p.stats.heatmap) {
                 nextPlatformData.heatmap = p.stats.heatmap;
@@ -119,16 +130,52 @@ export function GrindMapProvider({ children }) {
           setUsernames((prev) => ({ ...prev, ...nextUsernames }));
           setPlatformData((prev) => ({ ...prev, ...nextPlatformData }));
         }
-        if (data.streak) {
+
+        if (streakRow) {
           setStreak({
-            count: data.streak.current_streak || 0,
-            longest: data.streak.longest_streak || 0,
-            lastDate: data.streak.last_activity_date || null,
+            count: streakRow.current_streak || 0,
+            longest: streakRow.longest_streak || 0,
+            lastDate: streakRow.last_activity_date || null,
           });
         }
+        return;
+      }
+
+      if (!accessToken) return;
+      fetch(`${API_BASE_URL}/api/users/data`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
       })
-      .catch(() => {});
-  }, [accessToken, authUserId]);
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.platforms) && data.platforms.length > 0) {
+            const nextUsernames = { github: "", leetcode: "", codeforces: "" };
+            const nextPlatformData = {};
+            data.platforms.forEach((p) => {
+              nextUsernames[p.platform_name] = p.username || "";
+              if (p.stats) {
+                nextPlatformData[p.platform_name] = p.stats;
+                if (p.platform_name === "github" && p.stats.heatmap) {
+                  nextPlatformData.heatmap = p.stats.heatmap;
+                }
+              }
+            });
+            setUsernames((prev) => ({ ...prev, ...nextUsernames }));
+            setPlatformData((prev) => ({ ...prev, ...nextPlatformData }));
+          }
+          if (data.streak) {
+            setStreak({
+              count: data.streak.current_streak || 0,
+              longest: data.streak.longest_streak || 0,
+              lastDate: data.streak.last_activity_date || null,
+            });
+          }
+        })
+        .catch(() => {});
+    };
+
+    hydrateFromSupabase();
+  }, [authLoading, accessToken, authUserId]);
 
   const logActivity = useCallback((entry) => {
     setActivities((prev) => [
@@ -164,6 +211,22 @@ export function GrindMapProvider({ children }) {
           lastSynced: prev[platformKey]?.lastSynced || null,
         },
       }));
+
+      // Save entered username directly to Supabase immediately so it persists even if scraping fails or backend sleeps
+      if (supabase && authUserId) {
+        supabase
+          .from("platforms")
+          .upsert(
+            {
+              user_id: authUserId,
+              platform_name: platformKey,
+              username: targetUser,
+              stats: platformData[platformKey] || {},
+            },
+            { onConflict: "user_id,platform_name" }
+          )
+          .then(() => {});
+      }
 
       try {
         const res = await fetch(`${API_BASE_URL}/api/scrape`, {
@@ -216,6 +279,19 @@ export function GrindMapProvider({ children }) {
                 : `${body.data.publicRepos} public repos • ${body.data.recentActivityCount} recent events`,
         });
 
+        if (supabase && authUserId) {
+          await supabase.from("platforms").upsert(
+            {
+              user_id: authUserId,
+              platform_name: platformKey,
+              username: targetUser,
+              stats: body.data,
+              last_fetched_at: syncedAt,
+            },
+            { onConflict: "user_id,platform_name" }
+          );
+        }
+
         if (accessToken) {
           fetch(`${API_BASE_URL}/api/users/platforms`, {
             method: "PUT",
@@ -245,7 +321,7 @@ export function GrindMapProvider({ children }) {
         return { success: false, error: msg };
       }
     },
-    [usernames, logActivity, accessToken]
+    [usernames, logActivity, accessToken, authUserId, platformData]
   );
 
   const syncAllPlatforms = useCallback(
