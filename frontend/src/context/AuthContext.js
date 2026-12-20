@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { supabase } from "../supabaseClient";
+import { supabase, isSupabaseConfigured } from "../supabaseClient";
 
 const AuthContext = createContext();
 
@@ -47,6 +47,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setLoading(false);
+      return;
+    }
+
     let mounted = true;
 
     supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
@@ -90,6 +95,15 @@ export function AuthProvider({ children }) {
   }, [fetchProfile]);
 
   const signUp = async ({ fullName, email, password }) => {
+    if (!supabase) {
+      return {
+        data: null,
+        error: {
+          message:
+            "Supabase is not configured. Add REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY in Vercel Environment Variables and redeploy.",
+        },
+      };
+    }
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -104,6 +118,15 @@ export function AuthProvider({ children }) {
   };
 
   const signIn = async ({ email, password }) => {
+    if (!supabase) {
+      return {
+        data: null,
+        error: {
+          message:
+            "Supabase is not configured. Add REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY in Vercel Environment Variables and redeploy.",
+        },
+      };
+    }
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
@@ -113,6 +136,7 @@ export function AuthProvider({ children }) {
 
   const signOut = async () => {
     setIsPasswordRecovery(false);
+    if (!supabase) return { error: null };
     const { error } = await supabase.auth.signOut();
     return { error };
   };

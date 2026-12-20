@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { isSupabaseConfigured } from "../supabaseClient";
 import AuthShell from "../components/auth/AuthShell";
 
 export default function LoginPage() {
@@ -68,6 +69,18 @@ export default function LoginPage() {
       title="Welcome back"
       subtitle="Sign in to access your GrindMap workspace"
     >
+      {!isSupabaseConfigured && (
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Supabase is not configured for this build. Add{" "}
+            <strong>REACT_APP_SUPABASE_URL</strong> and{" "}
+            <strong>REACT_APP_SUPABASE_ANON_KEY</strong> in Vercel Environment
+            Variables and redeploy.
+          </span>
+        </div>
+      )}
+
       {error && (
         <div className="mb-4 space-y-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
           <div className="flex items-start gap-2">
