@@ -1,70 +1,134 @@
-# Getting Started with Create React App
+# GrindMap 2.0 – Developer Growth & Coding Intelligence Platform
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> **"Code consistently. Grow intelligently. Compete meaningfully."**
 
-## Available Scripts
+GrindMap 2.0 is a full-stack developer productivity and coding intelligence platform that aggregates your coding activity across **GitHub**, **LeetCode**, and **Codeforces**, visualizes consistency streaks, and delivers streak-break notifications backed by **Supabase (PostgreSQL + Auth)**.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Multi-Platform Coding Aggregation:** Fetch and normalize live stats from **GitHub**, **LeetCode**, and **Codeforces**.
+- **Activity & Progress Tracking:** Visualize total problems solved, circular progress goals, and GitHub contribution heatmaps.
+- **Streak Monitoring & Notifications:** Track daily coding streaks and log/send streak-break notifications.
+- **Supabase Authentication & Persistence:** JWT-authenticated Express endpoints scoped to each user's Supabase UUID (`profiles`, `platforms`, `activities`, `streaks`, `streak_notifications`).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## Technology Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Frontend:** React (`react-scripts` 5), React Router (`HashRouter`), Framer Motion, `react-calendar-heatmap`, `react-circular-progressbar`, `date-fns`
+- **Backend:** Node.js (ES Modules), Express 5, Axios, CORS, `dotenv`
+- **Database & Auth:** Supabase PostgreSQL (`@supabase/supabase-js`)
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Project Structure
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```text
+FrontEnd/
+├── frontend/                  # React frontend application
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── package-lock.json
+├── backend/                   # Node.js + Express API server
+│   ├── src/
+│   │   ├── config/            # Supabase & database initialization
+│   │   ├── controllers/       # Auth, User, Scrape, Notification handlers
+│   │   ├── middlewares/       # Supabase JWT authentication middleware
+│   │   ├── models/            # Supabase table models
+│   │   ├── routes/            # Express route definitions
+│   │   └── services/          # Platform scrapers, normalizers & notifications
+│   ├── package.json
+│   ├── package-lock.json
+│   └── .env.example
+├── DATABASE_SETUP.md
+├── NOTIFICATION_SETUP.md
+├── STREAK_NOTIFICATION_GUIDE.md
+├── TODO.md
+├── README.md
+└── .gitignore
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## Environment Variable Setup
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 1. Backend (`backend/.env`)
+Copy `backend/.env.example` to `backend/.env` and configure:
+- `PORT` — Express server port (default: `3001`)
+- `SUPABASE_URL` — Your Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` — Your Supabase service role key (**backend only — never expose to the frontend**)
+- `EMAIL_ENABLED`, `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_HOST`, `EMAIL_PORT` — Optional SMTP notification settings
+- `FACULTY_EMAIL`, `FACULTY_NAME` — Optional faculty notification recipient
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 2. Frontend (`frontend/.env`)
+Create `frontend/.env` with:
+- `REACT_APP_API_URL=http://localhost:3001`
+- `REACT_APP_SUPABASE_URL` — Your Supabase project URL
+- `REACT_APP_SUPABASE_ANON_KEY` — Your Supabase public anon key
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+---
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Supabase Configuration
 
-## Learn More
+1. Create a Supabase project and obtain your `SUPABASE_URL`, `anon` key, and `service_role` key.
+2. Ensure the five core tables (`profiles`, `platforms`, `activities`, `streaks`, `streak_notifications`) and Row Level Security (RLS) policies are provisioned. See [DATABASE_SETUP.md](./DATABASE_SETUP.md) for setup notes.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+---
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Local Development
 
-### Code Splitting
+### Start Backend
+```powershell
+cd backend
+npm install
+npm run dev
+```
+The API server starts at `http://localhost:3001` (health check: `GET /health`).
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Start Frontend
+```powershell
+cd frontend
+npm install
+npm start
+```
+The React app starts at `http://localhost:3000`.
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Available API Routes
 
-### Making a Progressive Web App
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/` | Public | API service status |
+| `GET` | `/health` | Public | Health check (`{ status: "OK" }`) |
+| `POST` | `/api/auth/register` | Public | Register user via Supabase Auth |
+| `POST` | `/api/auth/login` | Public | Sign in and obtain JWT |
+| `GET` | `/api/auth/me` | Bearer JWT | Get verified authenticated user |
+| `GET` | `/api/users/data` | Bearer JWT | Get user's profile, platforms, activities & streak |
+| `PUT` | `/api/users/platforms` | Bearer JWT | Upsert platform handle & stats |
+| `PUT` | `/api/users/activities` | Bearer JWT | Upsert daily activity record |
+| `PUT` | `/api/users/streak` | Bearer JWT | Upsert user streak record |
+| `POST` | `/api/scrape` | Public | Scrape `github`, `leetcode`, or `codeforces` stats |
+| `POST` | `/api/notify/streak-broken` | Public | Log/send streak-broken notification |
+| `GET` | `/api/notify/history/:email` | Public | Get notification history by student email |
+| `GET` | `/api/notify/all` | Public | Get all notifications |
+| `GET` | `/api/notify/stats/:email` | Public | Get notification statistics by student email |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+---
 
-### Advanced Configuration
+## Deployment
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- **Frontend:** Run `npm run build` inside `frontend/` (or `npm run deploy` for GitHub Pages via `gh-pages`). Set `REACT_APP_API_URL` to your deployed backend URL.
+- **Backend:** Deploy `backend/` to Render, Railway, or any Node.js host with `npm start` and configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `PORT` in the host's environment variables.
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Additional Documentation
 
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- [DATABASE_SETUP.md](./DATABASE_SETUP.md)
+- [NOTIFICATION_SETUP.md](./NOTIFICATION_SETUP.md)
+- [STREAK_NOTIFICATION_GUIDE.md](./STREAK_NOTIFICATION_GUIDE.md)
+- [TODO.md](./TODO.md)
