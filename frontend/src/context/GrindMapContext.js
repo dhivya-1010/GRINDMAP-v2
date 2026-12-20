@@ -5,7 +5,13 @@ import { supabase } from "../supabaseClient";
 
 const GrindMapContext = createContext();
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
+const API_BASE_URL =
+  process.env.REACT_APP_API_URL ||
+  (typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1")
+    ? "http://localhost:3001"
+    : "");
 
 const DEFAULT_GOALS = [];
 
