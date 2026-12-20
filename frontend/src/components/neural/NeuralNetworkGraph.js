@@ -50,9 +50,9 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 420,
         y: 230,
         radius: 26,
-        source: hasRealPlatformData ? "Real + Sample" : "Baseline",
+        source: hasRealPlatformData ? "Live Data" : "Not Synced",
         metric: `${totalSolved} Total Solved`,
-        detail: "Central hub connecting your platforms, skills, DSA mastery, and goals.",
+        detail: "Central hub connecting your platforms, DSA mastery, and goals.",
       },
       {
         id: "plat-gh",
@@ -61,7 +61,7 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 240,
         y: 120,
         radius: 20,
-        source: platformData.github ? "Live Sync" : "Sample",
+        source: platformData.github ? "Live Sync" : "Not Synced",
         metric: platformData.github ? `${ghRepos} Repos` : "Not Synced",
         detail: platformData.github
           ? `${ghRepos} public repositories, ${platformData.github.recentActivityCount} recent events.`
@@ -74,7 +74,7 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 220,
         y: 280,
         radius: 21,
-        source: platformData.leetcode ? "Live Sync" : "Sample",
+        source: platformData.leetcode ? "Live Sync" : "Not Synced",
         metric: platformData.leetcode ? `${lcSolved} Solved` : "Not Synced",
         detail: platformData.leetcode
           ? `Easy ${platformData.leetcode.easySolved} • Medium ${platformData.leetcode.mediumSolved} • Hard ${platformData.leetcode.hardSolved}`
@@ -87,7 +87,7 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 280,
         y: 380,
         radius: 19,
-        source: platformData.codeforces ? "Live Sync" : "Sample",
+        source: platformData.codeforces ? "Live Sync" : "Not Synced",
         metric: platformData.codeforces ? `Rating ${cfRating}` : "Not Synced",
         detail: platformData.codeforces
           ? `Rank: ${platformData.codeforces.rank} • ${platformData.codeforces.solved} problems solved`
@@ -100,9 +100,9 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 560,
         y: 95,
         radius: 17,
-        source: "Sample",
-        metric: "Primary Stack",
-        detail: "Frontend & Node.js runtime powering web engineering projects.",
+        source: "Stack",
+        metric: "Frontend & APIs",
+        detail: "React + Node.js stack.",
       },
       {
         id: "lang-py",
@@ -111,9 +111,9 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 640,
         y: 175,
         radius: 17,
-        source: "Sample",
-        metric: "DSA & Algorithms",
-        detail: "Core algorithmic problem-solving languages.",
+        source: "Stack",
+        metric: "DSA & Contests",
+        detail: "Algorithmic problem-solving languages.",
       },
       {
         id: "dsa-dp",
@@ -122,8 +122,8 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 410,
         y: 75,
         radius: 18,
-        source: "Sample",
-        metric: "Focus Area",
+        source: "DSA Roadmap",
+        metric: "Pattern",
         detail: "State transitions, memoization, and knapsack patterns.",
       },
       {
@@ -133,8 +133,8 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 580,
         y: 330,
         radius: 18,
-        source: "Sample",
-        metric: "Core Pattern",
+        source: "DSA Roadmap",
+        metric: "Pattern",
         detail: "BFS, DFS, shortest paths, and topological sorting.",
       },
       {
@@ -155,7 +155,7 @@ export default function NeuralNetworkGraph({ height = 460, expanded = false }) {
         x: 440,
         y: 390,
         radius: 18,
-        source: streak.count > 0 ? "Real Streak" : "Milestone",
+        source: "Live Streak",
         metric: `Best: ${streak.longest || streak.count || 0}d`,
         detail: "Daily coding consistency milestone.",
       },

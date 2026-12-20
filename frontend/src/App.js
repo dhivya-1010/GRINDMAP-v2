@@ -12,6 +12,7 @@ import "./App.css";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { GrindMapProvider } from "./context/GrindMapContext";
+import { UniverseProvider } from "./context/UniverseContext";
 import AppLayout from "./components/layout/AppLayout";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
@@ -30,6 +31,13 @@ import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import NeuralNetworkPage from "./pages/NeuralNetworkPage";
 import DsaPatternsPage from "./pages/DsaPatternsPage";
+import DeveloperUniversePage from "./pages/DeveloperUniversePage";
+import DeveloperDnaPage from "./pages/DeveloperDnaPage";
+import SkillIntelligencePage from "./pages/SkillIntelligencePage";
+import MissionsPage from "./pages/MissionsPage";
+import GrowthIntelligencePage from "./pages/GrowthIntelligencePage";
+import AiAssistantPage from "./pages/AiAssistantPage";
+import ArenaPage from "./pages/ArenaPage";
 
 function AuthLoadingScreen() {
   return (
@@ -100,153 +108,65 @@ function App() {
     <AuthProvider>
       <ThemeProvider>
         <GrindMapProvider>
-          <Router>
-            <RecoveryWatcher />
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <UniverseProvider>
+            <Router>
+              <RecoveryWatcher />
+              <Routes>
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-              <Route
-                path="/login"
-                element={
-                  <PublicOnlyRoute>
-                    <LoginPage />
-                  </PublicOnlyRoute>
-                }
-              />
-              <Route
-                path="/signup"
-                element={
-                  <PublicOnlyRoute>
-                    <SignupPage />
-                  </PublicOnlyRoute>
-                }
-              />
-              <Route
-                path="/forgot-password"
-                element={
-                  <PublicOnlyRoute>
-                    <ForgotPasswordPage />
-                  </PublicOnlyRoute>
-                }
-              />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route
+                  path="/login"
+                  element={
+                    <PublicOnlyRoute>
+                      <LoginPage />
+                    </PublicOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/signup"
+                  element={
+                    <PublicOnlyRoute>
+                      <SignupPage />
+                    </PublicOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/forgot-password"
+                  element={
+                    <PublicOnlyRoute>
+                      <ForgotPasswordPage />
+                    </PublicOnlyRoute>
+                  }
+                />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedLayout>
-                    <DashboardPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/analytics"
-                element={
-                  <ProtectedLayout>
-                    <AnalyticsPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/dsa-patterns"
-                element={
-                  <ProtectedLayout>
-                    <DsaPatternsPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/neural-network"
-                element={
-                  <ProtectedLayout>
-                    <NeuralNetworkPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/platforms"
-                element={
-                  <ProtectedLayout>
-                    <PlatformsPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/activity"
-                element={
-                  <ProtectedLayout>
-                    <ActivityCalendarPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/progress"
-                element={
-                  <ProtectedLayout>
-                    <ActivityCalendarPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/goals"
-                element={
-                  <ProtectedLayout>
-                    <GoalsPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/mentor"
-                element={
-                  <ProtectedLayout>
-                    <MentorPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/community"
-                element={
-                  <ProtectedLayout>
-                    <CommunityPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/friends"
-                element={
-                  <ProtectedLayout>
-                    <FriendsPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/leaderboard"
-                element={
-                  <ProtectedLayout>
-                    <LeaderboardPage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedLayout>
-                    <ProfilePage />
-                  </ProtectedLayout>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedLayout>
-                    <SettingsPage />
-                  </ProtectedLayout>
-                }
-              />
+                <Route path="/dashboard" element={<ProtectedLayout><DashboardPage /></ProtectedLayout>} />
+                <Route path="/universe" element={<ProtectedLayout><DeveloperUniversePage /></ProtectedLayout>} />
+                <Route path="/twin" element={<ProtectedLayout><DeveloperDnaPage mode="twin" /></ProtectedLayout>} />
+                <Route path="/dna" element={<ProtectedLayout><DeveloperDnaPage mode="dna" /></ProtectedLayout>} />
+                <Route path="/skills" element={<ProtectedLayout><SkillIntelligencePage /></ProtectedLayout>} />
+                <Route path="/missions" element={<ProtectedLayout><MissionsPage /></ProtectedLayout>} />
+                <Route path="/growth" element={<ProtectedLayout><GrowthIntelligencePage /></ProtectedLayout>} />
+                <Route path="/assistant" element={<ProtectedLayout><AiAssistantPage /></ProtectedLayout>} />
+                <Route path="/arena" element={<ProtectedLayout><ArenaPage /></ProtectedLayout>} />
+                <Route path="/analytics" element={<ProtectedLayout><AnalyticsPage /></ProtectedLayout>} />
+                <Route path="/dsa-patterns" element={<ProtectedLayout><DsaPatternsPage /></ProtectedLayout>} />
+                <Route path="/neural-network" element={<ProtectedLayout><NeuralNetworkPage /></ProtectedLayout>} />
+                <Route path="/platforms" element={<ProtectedLayout><PlatformsPage /></ProtectedLayout>} />
+                <Route path="/activity" element={<ProtectedLayout><ActivityCalendarPage /></ProtectedLayout>} />
+                <Route path="/progress" element={<ProtectedLayout><ActivityCalendarPage /></ProtectedLayout>} />
+                <Route path="/goals" element={<ProtectedLayout><GoalsPage /></ProtectedLayout>} />
+                <Route path="/mentor" element={<ProtectedLayout><MentorPage /></ProtectedLayout>} />
+                <Route path="/community" element={<ProtectedLayout><CommunityPage /></ProtectedLayout>} />
+                <Route path="/friends" element={<ProtectedLayout><FriendsPage /></ProtectedLayout>} />
+                <Route path="/leaderboard" element={<ProtectedLayout><LeaderboardPage /></ProtectedLayout>} />
+                <Route path="/profile" element={<ProtectedLayout><ProfilePage /></ProtectedLayout>} />
+                <Route path="/settings" element={<ProtectedLayout><SettingsPage /></ProtectedLayout>} />
 
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          </Router>
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </Router>
+          </UniverseProvider>
         </GrindMapProvider>
       </ThemeProvider>
     </AuthProvider>

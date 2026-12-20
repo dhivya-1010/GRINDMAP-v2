@@ -14,6 +14,13 @@ import {
   Settings,
   Sparkles,
   Map,
+  Orbit,
+  Dna,
+  Fingerprint,
+  Network,
+  Flag,
+  TrendingUp,
+  Swords,
   ChevronLeft,
   ChevronRight,
   X,
@@ -22,29 +29,36 @@ import {
 
 const navSections = [
   {
-    title: "Personal Workspace",
+    title: "Developer Universe",
     items: [
-      { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
-      { label: "Analytics", to: "/analytics", icon: BarChart3 },
-      { label: "DSA Patterns", to: "/dsa-patterns", icon: Map },
+      { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+      { label: "Developer Universe", to: "/universe", icon: Orbit },
+      { label: "Developer Twin", to: "/twin", icon: Fingerprint },
+      { label: "Developer DNA", to: "/dna", icon: Dna },
+      { label: "Skill Intelligence", to: "/skills", icon: Network },
+      { label: "Missions", to: "/missions", icon: Flag },
+      { label: "Growth & Simulator", to: "/growth", icon: TrendingUp },
+      { label: "AI Assistant", to: "/assistant", icon: Bot },
+    ],
+  },
+  {
+    title: "Coding & Roadmap",
+    items: [
+      { label: "Problems (DSA)", to: "/dsa-patterns", icon: Map },
       { label: "Growth Map", to: "/neural-network", icon: Sparkles },
+      { label: "Analytics", to: "/analytics", icon: BarChart3 },
       { label: "Platforms", to: "/platforms", icon: Layers },
-      { label: "Activity Calendar", to: "/activity", icon: CalendarDays },
-      { label: "Goals & Milestones", to: "/goals", icon: Target },
-      { label: "AI Mentor", to: "/mentor", icon: Bot },
+      { label: "Streaks & Calendar", to: "/activity", icon: CalendarDays },
+      { label: "Roadmap & Goals", to: "/goals", icon: Target },
     ],
   },
   {
-    title: "Community Workspace",
+    title: "Arena & Account",
     items: [
-      { label: "Developer Community", to: "/community", icon: Users },
-      { label: "Friends", to: "/friends", icon: UserPlus },
+      { label: "Developer Arena", to: "/arena", icon: Swords },
       { label: "Leaderboard", to: "/leaderboard", icon: Trophy },
-    ],
-  },
-  {
-    title: "Account",
-    items: [
+      { label: "Community", to: "/community", icon: Users },
+      { label: "Friends", to: "/friends", icon: UserPlus },
       { label: "Profile", to: "/profile", icon: User },
       { label: "Settings", to: "/settings", icon: Settings },
     ],
@@ -70,7 +84,7 @@ export default function Sidebar({
                 GrindMap
               </span>
               <span className="ml-1.5 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-600 dark:text-violet-400">
-                2.0
+                3.0
               </span>
             </div>
           )}
@@ -97,15 +111,15 @@ export default function Sidebar({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {navSections.map((section) => (
           <div key={section.title}>
             {!collapsed && (
-              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                 {section.title}
               </p>
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -115,7 +129,7 @@ export default function Sidebar({
                       onClick={onCloseMobile}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                        `flex items-center gap-3 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
                           isActive
                             ? "bg-violet-600/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400"
                             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"

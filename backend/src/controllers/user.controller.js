@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "../config/supabase.js";
 import { UserModel } from "../models/user.model.js";
 import { PlatformModel } from "../models/platform.model.js";
 import { ActivityModel } from "../models/activity.model.js";
@@ -82,5 +83,49 @@ export async function upsertStreak(req, res) {
   } catch (error) {
     console.error("upsertStreak error:", error);
     return res.status(500).json({ error: "Failed to save streak" });
+  }
+}
+
+export async function getLeaderboard(req, res) {
+  try {
+    const [{ data: profiles }, { data: streaks }, { data: platforms }] =
+      await Promise.all([
+        supabaseAdmin.from("profiles").select("id, email, created_at"),
+        supabaseAdmin.from("streaks").select("user_id, current_streak, longest_streak"),
+        supabaseAdmin.from("platforms").select("user_id, platform_name, username, stats"),
+      ]);
+
+    const streakMap = new Map((streaks || []).map((s) => [s.user_id, s]));
+    const platMap = new Map();
+    (platforms || []).forEach((p) => {
+      if (!platMap.has(p.user_id)) platMap.set(p.user_id, {});
+      platMap.get(p.user_id)[p.platform_name] = p;
+    });
+
+    const rows = (profiles || []).map((prof) => {
+      const handle = prof.email ? prof.email.split("@")[0] : "developer";
+      const userStreak = streakMap.get(prof.id);
+      const userPlats = platMap.get(prof.id) || {};
+      const lcSolved = userPlats.leetcode?.stats?.totalSolved || 0;
+      const cfSolved = userPlats.codeforces?.stats?.solved || 0;
+      const ghEvents = userPlats.github?.stats?.recentActivityCount || 0;
+
+      return {
+        id: prof.id,
+        name: handle,
+        handle,
+        totalSolved: lcSolved + cfSolved,
+        streak: userStreak?.current_streak || 0,
+        longestStreak: userStreak?.longest_streak || 0,
+        githubEvents: ghEvents,
+        connectedPlatforms: Object.keys(userPlats),
+        isCurrentUser: prof.id === req.user.id,
+      };
+    });
+
+    return res.json({ users: rows });
+  } catch (error) {
+    console.error("getLeaderboard error:", error);
+    return res.status(500).json({ error: "Failed to fetch leaderboard" });
   }
 }

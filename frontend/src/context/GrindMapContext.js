@@ -6,38 +6,7 @@ const GrindMapContext = createContext();
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
 
-const DEFAULT_GOALS = [
-  {
-    id: "goal-1",
-    title: "Solve 50 Medium LeetCode Problems",
-    category: "DSA",
-    current: 18,
-    target: 50,
-    deadline: "2027-01-31",
-    completed: false,
-    isSample: true,
-  },
-  {
-    id: "goal-2",
-    title: "Maintain a 14-Day Coding Streak",
-    category: "Consistency",
-    current: 4,
-    target: 14,
-    deadline: "2027-01-15",
-    completed: false,
-    isSample: true,
-  },
-  {
-    id: "goal-3",
-    title: "Reach 1200 Rating on Codeforces",
-    category: "Competitive",
-    current: 950,
-    target: 1200,
-    deadline: "2027-02-28",
-    completed: false,
-    isSample: true,
-  },
-];
+const DEFAULT_GOALS = [];
 
 const DEFAULT_PROFILE = {
   displayName: "Developer",
@@ -412,6 +381,44 @@ export function GrindMapProvider({ children }) {
     platformData.github || platformData.leetcode || platformData.codeforces
   );
 
+  // Build real 7-day activity series from GitHub heatmap + logged app activities
+  const weeklyActivity = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date(Date.now() - (6 - idx) * 86400000);
+    const iso = d.toISOString().slice(0, 10);
+    const dayLabel = d.toLocaleDateString(undefined, { weekday: "short" });
+    const ghCount =
+      platformData.heatmap?.find((item) => item.date === iso)?.count || 0;
+    const appActions = activities.filter(
+      (a) => a.timestamp && a.timestamp.slice(0, 10) === iso
+    ).length;
+    return {
+      day: dayLabel,
+      date: iso,
+      events: ghCount,
+      actions: appActions,
+    };
+  });
+
+  const exportProgressSnapshot = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      usernames,
+      platformData,
+      streak,
+      dailyGoal,
+      goals,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `grindmap-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <GrindMapContext.Provider
       value={{
@@ -442,6 +449,8 @@ export function GrindMapProvider({ children }) {
         syncAllPlatforms,
         totalSolved,
         hasRealPlatformData,
+        weeklyActivity,
+        exportProgressSnapshot,
       }}
     >
       {children}

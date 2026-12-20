@@ -4,6 +4,7 @@ import scrapeRoutes from "./routes/scrape.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import universeRoutes from "./routes/universe.routes.js";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json());
 // 🔥 Clean route structure
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/universe", universeRoutes);
 app.use("/api/scrape", scrapeRoutes);
 app.use("/api/notify", notificationRoutes);
 
